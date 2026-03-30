@@ -1,0 +1,485 @@
+
+                        <!DOCTYPE html>
+                        <html lang="en">
+                        <head>
+                            <meta charset="UTF-8">
+                            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+							<style>
+								body {
+									background-color: white; /* Ensure the iframe has a white background */
+								}
+
+								
+							</style>
+                        </head>
+                        <body>
+                            <!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Roll Length Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:#1a1f2e}
+  ::-webkit-scrollbar-thumb{background:#2d3448;border-radius:2px}
+
+  body{
+    background:#0f1117;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    padding:32px 16px 60px;
+    font-family:'Sarabun',sans-serif;
+    color:#e2e8f0;
+  }
+
+  .field-input{
+    width:100%;
+    background:#1a1f2e;
+    border:1.5px solid #2d3448;
+    color:#e2e8f0;
+    padding:14px 16px;
+    border-radius:10px;
+    font-size:18px;
+    font-family:'Space Mono',monospace;
+    font-weight:700;
+    outline:none;
+    transition:border-color 0.2s,box-shadow 0.2s;
+    -moz-appearance:textfield;
+  }
+  .field-input::-webkit-outer-spin-button,
+  .field-input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .field-input:focus{border-color:#f0c040;box-shadow:0 0 0 3px rgba(240,192,64,0.12)}
+  .field-input::placeholder{color:#3d4560;font-size:15px;font-weight:400}
+
+  .core-btn{
+    flex:1;
+    padding:13px 8px;
+    border-radius:9px;
+    border:1.5px solid #2d3448;
+    background:#1a1f2e;
+    color:#6b7594;
+    font-family:'Space Mono',monospace;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all 0.15s;
+  }
+  .core-btn:hover{border-color:#4a5270;color:#a0aec0}
+  .core-btn.active{border-color:#f0c040;background:rgba(240,192,64,0.1);color:#f0c040}
+
+  .calc-btn{
+    width:100%;
+    padding:16px;
+    background:#f0c040;
+    color:#0f1117;
+    border:none;
+    border-radius:12px;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:24px;
+    letter-spacing:4px;
+    cursor:pointer;
+    transition:all 0.15s;
+    margin-top:8px;
+  }
+  .calc-btn:hover{background:#f5d060}
+  .calc-btn:active{transform:scale(0.98)}
+
+  .card{
+    width:100%;
+    max-width:480px;
+    background:#161b27;
+    border:1px solid #2d3448;
+    border-radius:16px;
+    padding:28px 24px;
+    margin-bottom:20px;
+  }
+
+  .result-card{
+    width:100%;
+    max-width:480px;
+    background:#161b27;
+    border:1.5px solid rgba(240,192,64,0.3);
+    border-radius:16px;
+    padding:24px;
+    margin-bottom:20px;
+    display:none;
+    animation:fadeUp 0.25s ease;
+  }
+
+  @keyframes fadeUp{
+    from{opacity:0;transform:translateY(10px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+
+  .qt-card{
+    width:100%;
+    max-width:480px;
+    background:#161b27;
+    border:1px solid #2d3448;
+    border-radius:16px;
+    overflow:hidden;
+    display:none;
+    margin-bottom:20px;
+  }
+
+  .lbl{font-size:13px;color:#8892aa;font-weight:600;letter-spacing:0.5px}
+  .unit{font-family:'Space Mono',monospace;font-size:11px;color:#4a5270}
+
+  .field-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:8px;
+  }
+
+  .section{margin-bottom:20px}
+
+  /* Stats grid */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .stat-box{
+    background:#1a1f2e;
+    border:1px solid #2d3448;
+    border-radius:10px;
+    padding:12px 10px;
+    text-align:center;
+  }
+  .stat-lbl{
+    font-family:'Space Mono',monospace;
+    font-size:9px;color:#4a5270;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    margin-bottom:4px;
+  }
+  .stat-val{font-family:'Space Mono',monospace;font-size:16px;font-weight:700}
+
+  /* Quick Table */
+  .qtrow{cursor:pointer;transition:background 0.1s}
+  .qtrow:hover td{background:rgba(240,192,64,0.04)}
+  .qtrow.sel td{background:rgba(240,192,64,0.07)}
+  .qtd{
+    padding:9px 14px;
+    font-family:'Space Mono',monospace;
+    font-size:13px;
+    color:#6b7594;
+    border-bottom:1px solid rgba(45,52,72,0.5);
+    white-space:nowrap;
+  }
+  .qtd.hi{color:#f0c040;font-weight:700}
+  .qtd.md{color:#a78bfa}
+  .qtd.lo{color:#4fd1c5}
+
+  /* Error */
+  .err-box{
+    background:rgba(248,113,113,0.1);
+    border:1px solid rgba(248,113,113,0.3);
+    border-radius:8px;
+    padding:10px 14px;
+    margin-bottom:12px;
+    font-family:'Space Mono',monospace;
+    font-size:12px;
+    color:#f87171;
+    display:none;
+  }
+
+  /* Visual */
+  .visual-wrap{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:20px;
+    padding:16px 0 20px;
+  }
+  .vis-label{
+    font-family:'Space Mono',monospace;
+    font-size:9px;
+    color:#4a5270;
+    margin-top:5px;
+    text-align:center;
+  }
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div style="text-align:center;margin-bottom:32px">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,8vw,72px);color:#f0c040;letter-spacing:5px;line-height:1;text-shadow:0 0 50px rgba(240,192,64,0.2)">
+    ROLL LENGTH
+  </div>
+  <div style="font-family:'Space Mono',monospace;font-size:12px;color:#4a5270;letter-spacing:3px;margin-top:4px;text-transform:uppercase">
+    Paper Roll Calculator
+  </div>
+</div>
+
+<!-- MAIN CARD -->
+<div class="card">
+
+  <!-- CALIPER -->
+  <div class="section">
+    <div class="field-row">
+      <span class="lbl">CALIPER</span>
+      <span class="unit">μm (ไมครอน)</span>
+    </div>
+    <input id="caliper" class="field-input" type="number"
+           placeholder="เช่น  86" oninput="onCaliperInput()" onkeydown="handleKey(event)" autofocus/>
+  </div>
+
+  <!-- CORE -->
+  <div class="section">
+    <div class="field-row">
+      <span class="lbl">CORE DIAMETER</span>
+      <span class="unit">แกนม้วน</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="core-btn active" id="core3" onclick="setCore(3)">
+        3" &nbsp;<span style="font-size:12px;font-weight:400;opacity:0.6">(76 mm)</span>
+      </button>
+      <button class="core-btn" id="core6" onclick="setCore(6)">
+        6" &nbsp;<span style="font-size:12px;font-weight:400;opacity:0.6">(152 mm)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ROLL DIAMETER -->
+  <div class="section" style="margin-bottom:8px">
+    <div class="field-row">
+      <span class="lbl">ROLL DIAMETER</span>
+      <span class="unit">นิ้ว</span>
+    </div>
+    <input id="rollDia" class="field-input" type="number"
+           placeholder="เช่น  40" oninput="updateVisual()" onkeydown="handleKey(event)"/>
+  </div>
+
+  <!-- VISUAL -->
+  <div class="visual-wrap">
+    <!-- Core ring -->
+    <div>
+      <div style="width:52px;height:52px;border-radius:50%;border:1.5px solid #2d3448;display:flex;align-items:center;justify-content:center;margin:0 auto">
+        <div id="core-dot" style="width:18px;height:18px;border-radius:50%;background:#2d3448;transition:all 0.3s"></div>
+      </div>
+      <div class="vis-label" id="core-lbl">core 3"</div>
+    </div>
+
+    <div style="color:#2d3448;font-size:18px;font-family:monospace">→</div>
+
+    <!-- Roll ring -->
+    <div>
+      <div style="width:90px;height:90px;display:flex;align-items:center;justify-content:center">
+        <div id="roll-ring" style="width:30px;height:30px;border-radius:50%;border:2px solid #2d3448;background:transparent;display:flex;align-items:center;justify-content:center;transition:all 0.3s">
+          <div id="roll-core" style="width:8px;height:8px;border-radius:50%;background:#1a1f2e;border:1px solid #2d3448;transition:all 0.3s"></div>
+        </div>
+      </div>
+      <div class="vis-label" id="roll-lbl">roll dia</div>
+    </div>
+  </div>
+
+  <!-- ERROR -->
+  <div class="err-box" id="err-box">⚠ <span id="err-msg"></span></div>
+
+  <button class="calc-btn" onclick="doCalc()">CALCULATE</button>
+</div>
+
+<!-- RESULT CARD -->
+<div class="result-card" id="result-card">
+  <div style="text-align:center;margin-bottom:20px">
+    <div style="font-family:'Space Mono',monospace;font-size:11px;color:#6b7594;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px">
+      ความยาวกระดาษ
+    </div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,12vw,88px);color:#f0c040;line-height:1;text-shadow:0 0 30px rgba(240,192,64,0.3);letter-spacing:2px">
+      <span id="res-len">0</span>
+      <span style="font-size:22px;color:#6b7594;font-family:'Space Mono',monospace;margin-left:6px">m</span>
+    </div>
+    <div style="font-family:'Space Mono',monospace;font-size:13px;color:#6b7594;margin-top:6px" id="res-sub"></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-lbl">Caliper</div>
+      <div class="stat-val" id="stat-c" style="color:#a78bfa">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-lbl">Diameter</div>
+      <div class="stat-val" id="stat-d" style="color:#4fd1c5">—</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-lbl">รอบม้วน</div>
+      <div class="stat-val" id="stat-l" style="color:#f0c040">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK TABLE -->
+<div class="qt-card" id="qt-card">
+  <div style="padding:16px 20px 12px;border-bottom:1px solid #2d3448;display:flex;justify-content:space-between;align-items:center">
+    <span style="font-family:'Space Mono',monospace;font-size:11px;color:#6b7594;letter-spacing:2px;text-transform:uppercase">Quick Table</span>
+    <span id="qt-info" style="font-family:'Space Mono',monospace;font-size:10px;color:#4a5270"></span>
+  </div>
+  <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse" id="qt-table">
+      <thead>
+        <tr style="background:#1a1f2e">
+          <th style="padding:8px 14px;text-align:left;font-family:'Space Mono',monospace;font-size:9px;color:#4a5270;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #2d3448;font-weight:400">Dia</th>
+          <th style="padding:8px 14px;text-align:left;font-family:'Space Mono',monospace;font-size:9px;color:#4a5270;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #2d3448;font-weight:400">mm</th>
+          <th style="padding:8px 14px;text-align:right;font-family:'Space Mono',monospace;font-size:9px;color:#4a5270;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #2d3448;font-weight:400">ความยาว</th>
+          <th style="padding:8px 14px;text-align:right;font-family:'Space Mono',monospace;font-size:9px;color:#4a5270;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #2d3448;font-weight:400">km</th>
+          <th style="padding:8px 14px;text-align:right;font-family:'Space Mono',monospace;font-size:9px;color:#4a5270;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #2d3448;font-weight:400">รอบ</th>
+        </tr>
+      </thead>
+      <tbody id="qt-body"></tbody>
+    </table>
+  </div>
+  <div style="padding:10px 16px;font-family:'Space Mono',monospace;font-size:10px;color:#2d3448">
+    * คลิกแถวเพื่อเลือก Diameter
+  </div>
+</div>
+
+<script>
+  const IN2MM = 25.4;
+  const KF    = 0.910;
+  const QUICK_DIAS = [28,30,32,35,38,40,42,44,45,48,50,52,54,56,60];
+
+  let coreDia = 3;
+
+  function calcLength(D_inch, d_inch, t_um) {
+    const D = D_inch * IN2MM;
+    const d = d_inch * IN2MM;
+    const t = (t_um / 1000) * KF;
+    return (Math.PI * (D*D - d*d)) / (4*t) / 1000;
+  }
+
+  function setCore(c) {
+    coreDia = c;
+    document.getElementById('core3').classList.toggle('active', c===3);
+    document.getElementById('core6').classList.toggle('active', c===6);
+    const dot = document.getElementById('core-dot');
+    dot.style.width  = c===3 ? '18px' : '26px';
+    dot.style.height = c===3 ? '18px' : '26px';
+    document.getElementById('core-lbl').textContent = `core ${c}"`;
+    updateVisual();
+    onCaliperInput();
+  }
+
+  function updateVisual() {
+    const r   = parseFloat(document.getElementById('rollDia').value);
+    const pct = r ? Math.min(1, Math.max(0,(r-6)/54)) : 0.5;
+    const rSz = 30 + pct*54;
+    const cFr = r ? Math.min(1, coreDia/r) : 0.15;
+    const cSz = Math.max(8, rSz*cFr);
+
+    const ring = document.getElementById('roll-ring');
+    ring.style.width  = rSz+'px';
+    ring.style.height = rSz+'px';
+    ring.style.borderColor = r ? 'rgba(240,192,64,0.5)' : '#2d3448';
+    ring.style.background  = r ? 'rgba(240,192,64,0.05)' : 'transparent';
+
+    const rc = document.getElementById('roll-core');
+    rc.style.width  = cSz+'px';
+    rc.style.height = cSz+'px';
+
+    const lbl = document.getElementById('roll-lbl');
+    if(r && !isNaN(r)) {
+      lbl.textContent = `${r}" (${(r*IN2MM).toFixed(0)}mm)`;
+    } else {
+      lbl.textContent = 'roll dia';
+    }
+  }
+
+  function showErr(msg) {
+    const box = document.getElementById('err-box');
+    document.getElementById('err-msg').textContent = msg;
+    box.style.display = 'block';
+  }
+
+  function hideErr() {
+    document.getElementById('err-box').style.display = 'none';
+  }
+
+  function validate() {
+    const c = parseFloat(document.getElementById('caliper').value);
+    const r = parseFloat(document.getElementById('rollDia').value);
+    if(!c || c<=0)       { showErr('กรุณากรอก Caliper'); return false; }
+    if(!r || r<=0)       { showErr('กรุณากรอก Diameter ม้วน'); return false; }
+    if(r <= coreDia)     { showErr('Diameter ม้วนต้องมากกว่า Core'); return false; }
+    if(c<30 || c>600)    { showErr('Caliper ควรอยู่ระหว่าง 30–600 μm'); return false; }
+    return true;
+  }
+
+  function doCalc() {
+    hideErr();
+    if(!validate()) return;
+
+    const c   = parseFloat(document.getElementById('caliper').value);
+    const r   = parseFloat(document.getElementById('rollDia').value);
+    const len = calcLength(r, coreDia, c);
+    const lyr = Math.round(((r*IN2MM - coreDia*IN2MM)/2) / ((c/1000)*KF));
+
+    // Show result
+    document.getElementById('res-len').textContent = Math.round(len).toLocaleString();
+    document.getElementById('res-sub').textContent =
+      `${(len/1000).toFixed(3)} km · ${Math.round(len*3.28084).toLocaleString()} ft`;
+    document.getElementById('stat-c').textContent = c+' μm';
+    document.getElementById('stat-d').textContent = r+'"';
+    document.getElementById('stat-l').textContent = lyr.toLocaleString();
+
+    document.getElementById('result-card').style.display = 'block';
+  }
+
+  function handleKey(e) {
+    if(e.key==='Enter') doCalc();
+  }
+
+  function onCaliperInput() {
+    const c = parseFloat(document.getElementById('caliper').value);
+    const r = parseFloat(document.getElementById('rollDia').value);
+
+    if(c && c>0) {
+      document.getElementById('qt-card').style.display = 'block';
+      document.getElementById('qt-info').textContent =
+        `${c} μm · core ${coreDia}"`;
+      buildTable(c, r);
+    } else {
+      document.getElementById('qt-card').style.display = 'none';
+    }
+  }
+
+  function buildTable(c, selectedR) {
+    const tbody = document.getElementById('qt-body');
+    tbody.innerHTML = '';
+    QUICK_DIAS.filter(d => d > coreDia).forEach(d => {
+      const len = calcLength(d, coreDia, c);
+      const lyr = Math.round(((d*IN2MM - coreDia*IN2MM)/2) / ((c/1000)*KF));
+      const sel = selectedR === d;
+
+      const tr = document.createElement('tr');
+      tr.className = 'qtrow' + (sel?' sel':'');
+      tr.onclick = () => {
+        document.getElementById('rollDia').value = d;
+        updateVisual();
+        buildTable(c, d);
+      };
+
+      tr.innerHTML = `
+        <td class="qtd ${sel?'hi':''}" style="text-align:left;border-left:${sel?'2px solid #f0c040':'2px solid transparent'}">${d}"</td>
+        <td class="qtd" style="text-align:left;color:#4a5270">${(d*IN2MM).toFixed(0)}</td>
+        <td class="qtd ${sel?'hi':''}" style="text-align:right">${Math.round(len).toLocaleString()} m</td>
+        <td class="qtd lo" style="text-align:right">${(len/1000).toFixed(2)}</td>
+        <td class="qtd" style="text-align:right;color:#4a5270">${lyr.toLocaleString()}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+</script>
+</body>
+</html>
+
+							<script>
+                            	
+							</script>
+                        </body>
+                        </html>
+                    
